@@ -42,8 +42,8 @@ class _LoginScreenState extends State<LoginScreen> {
         await prefs.setString('jwt_token', token);
         if (!mounted) return;
 
-        // ✅ Navigator.pushReplacement → go_router (원본 로직 유지)
-        context.go('/explore');
+        // 로그인 후 "오늘" 홈으로 진입 (새 IA, F0-4)
+        context.go('/foryou_v2');
       } else {
         _showDialog('[로그인 실패] 아이디와 비밀번호를 확인해주세요.');
       }
@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleSocialLogin(String provider) async {
     final success = await SocialLoginService.signIn(provider);
     if (success && mounted) {
-      context.go('/explore');
+      context.go('/foryou_v2');
     }
   }
 

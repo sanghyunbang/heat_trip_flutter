@@ -33,7 +33,8 @@ android {
 
     defaultConfig {
         applicationId = "com.cetacealab.heattrip"
-        minSdk = flutter.minSdkVersion
+        // flutter_naver_map(1.4.x)는 minSdk 23 이상 필요
+        minSdk = maxOf(flutter.minSdkVersion, 23)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

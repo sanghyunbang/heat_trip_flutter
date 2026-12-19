@@ -6,9 +6,14 @@ class ApiClient {
   final String baseUrl;
   final Map<String, String> defaultHeaders;
 
+  /// JWT 토큰 공급자. 지정되면 매 요청에 `Authorization: Bearer ...` 부착.
+  /// (`/api/curation/**` 는 백엔드에서 인증 필수)
+  final Future<String?> Function()? tokenProvider;
+
   const ApiClient({
     required this.baseUrl,
     this.defaultHeaders = const {'Content-Type': 'application/json'},
+    this.tokenProvider,
   });
 
   Future<Map<String, dynamic>> postJson(
@@ -18,7 +23,12 @@ class ApiClient {
     Duration timeout = const Duration(seconds: 15),
   }) async {
     final uri = Uri.parse('$baseUrl$path');
-    final merged = {...defaultHeaders, if (headers != null) ...headers};
+    final token = await tokenProvider?.call();
+    final merged = {
+      ...defaultHeaders,
+      if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      if (headers != null) ...headers,
+    };
     final jsonBody = body is String ? body : jsonEncode(body);
     final res = await http
         .post(uri, headers: merged, body: jsonBody)

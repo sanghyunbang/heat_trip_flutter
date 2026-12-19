@@ -152,6 +152,21 @@ class JourneyRepositoryImpl {
     }
   }
 
+  /// 이미지 업로드 후 다이어리 등록을 한 번에 처리.
+  /// 이미지가 있으면 먼저 [uploadImages]로 URL을 받아 photos에 채운 뒤 [postDiary].
+  Future<String?> postDiaryWithImages({
+    required DiaryEntry entry,
+    required List<File> images,
+  }) async {
+    var toPost = entry;
+    if (images.isNotEmpty) {
+      final urls = await uploadImages(images);
+      if (urls == null) return '이미지 업로드 실패';
+      toPost = entry.copyWith(photos: urls);
+    }
+    return postDiary(toPost);
+  }
+
   Future<List<String>?> uploadImages(List<File> images) async {
     final token = await TokenStorage.getToken();
     if (token == null) return null;

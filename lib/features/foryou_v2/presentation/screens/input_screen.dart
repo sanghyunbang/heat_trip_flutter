@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heat_trip_flutter/core/mood/mood.dart';
 import '../../domain/models.dart';
 
 /// 입력 화면 (디자인 리뉴얼 + 레이아웃 리팩터링)
@@ -21,15 +22,8 @@ class _InputScreenState extends State<InputScreen> {
   final TextEditingController keywordCtrl = TextEditingController();
   final List<String> purposeKeywords = [];
 
-  // 주요 감정(키-이모지) 프리셋(6개 → 3x2 그리드)
-  static const _moods = <(String key, String emoji)>[
-    ('기쁨', '😊'),
-    ('슬픔', '😢'),
-    ('불안', '😰'),
-    ('분노', '😡'),
-    ('평온', '😌'),
-    ('설렘', '✨'),
-  ];
+  // 주요 감정 프리셋 — 무드 SSOT(core/mood) 공유. (F0-2)
+  static const _moods = Moods.all;
 
   // 디자인 팔레트(따뜻한 톤)
   static const Color kBgWarm = Color(0xFFFFFAF8);
@@ -176,17 +170,17 @@ class _InputScreenState extends State<InputScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             children: _moods.map((m) {
-              final selected = moodKey == m.$1;
+              final selected = moodKey == m.key;
               return ChoiceChip(
                 label: Text(
-                  '${m.$2} ${m.$1}',
+                  '${m.emoji} ${m.key}',
                   style: const TextStyle(fontSize: 12.5),
                 ),
                 selected: selected,
                 onSelected: (_) {
                   setState(() {
-                    moodKey = m.$1;
-                    moodEmoji = m.$2;
+                    moodKey = m.key;
+                    moodEmoji = m.emoji;
                   });
                 },
                 selectedColor: kAccentSoft,

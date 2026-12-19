@@ -1,3 +1,6 @@
+# 내부 기획/전략 문서 (public 저장소에 공개하지 않음)
+/docs/
+
 # Miscellaneous
 *.class
 *.log

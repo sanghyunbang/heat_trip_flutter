@@ -51,7 +51,7 @@ class StartScreen extends StatelessWidget {
                 ),
               ),
               TextButton(
-                onPressed: () => context.go('/explore'),
+                onPressed: () => context.go('/foryou_v2'),
                 child: const Text(
                   'Skip',
                   style: TextStyle(fontSize: 16, color: Colors.black54),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heat_trip_flutter/core/mood/mood.dart';
 import '../../domain/models.dart';
 
 /// 다이어리 리스트 전용 위젯
@@ -11,6 +12,7 @@ class DiaryList extends StatelessWidget {
   final EdgeInsets? padding;
   final void Function(DiaryEntry entry)? onEdit;
   final void Function(DiaryEntry entry)? onDelete;
+  final void Function(DiaryEntry entry)? onShare;
 
   final void Function(DiaryEntry entry)? onTap;
 
@@ -21,6 +23,7 @@ class DiaryList extends StatelessWidget {
     this.padding,
     this.onEdit,
     this.onDelete,
+    this.onShare,
     this.onTap,
   });
 
@@ -44,6 +47,7 @@ class DiaryList extends StatelessWidget {
           entry: entries[i],
           onEdit: onEdit,
           onDelete: onDelete,
+          onShare: onShare,
         ),
       ),
     );
@@ -55,8 +59,10 @@ class _DiaryCard extends StatelessWidget {
   final DiaryEntry entry;
   final void Function(DiaryEntry entry)? onEdit;
   final void Function(DiaryEntry entry)? onDelete;
+  final void Function(DiaryEntry entry)? onShare;
 
-  const _DiaryCard({required this.entry, this.onEdit, this.onDelete});
+  const _DiaryCard(
+      {required this.entry, this.onEdit, this.onDelete, this.onShare});
 
   Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -222,6 +228,16 @@ class _DiaryCard extends StatelessWidget {
                   icon: const Icon(Icons.more_horiz),
                   itemBuilder: (context) => [
                     PopupMenuItem<_DiaryMenu>(
+                      value: _DiaryMenu.share,
+                      padding: EdgeInsets.zero,
+                      child: const _MenuTile(
+                        icon: Icons.ios_share,
+                        label: '공유',
+                        fg: Color(0xFFFB6A3E),
+                      ),
+                    ),
+                    const PopupMenuDivider(height: 6),
+                    PopupMenuItem<_DiaryMenu>(
                       value: _DiaryMenu.edit,
                       padding: EdgeInsets.zero,
                       child: const _MenuTile(
@@ -244,6 +260,9 @@ class _DiaryCard extends StatelessWidget {
                   ],
                   onSelected: (v) {
                     switch (v) {
+                      case _DiaryMenu.share:
+                        if (onShare != null) onShare!(entry);
+                        break;
                       case _DiaryMenu.edit:
                         if (onEdit != null) {
                           onEdit!(entry);
@@ -284,9 +303,12 @@ class _DiaryCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                const _InfoPill(
-                  leading: Text('🥰', style: TextStyle(fontSize: 16)),
-                  text: 'Amazed',
+                _InfoPill(
+                  leading: Text(
+                    Moods.byKey(entry.moodLabel)?.emoji ?? '🙂',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  text: entry.moodLabel.isNotEmpty ? entry.moodLabel : '기록',
                 ),
                 _InfoPill(
                   leading: const Text('🌤️', style: TextStyle(fontSize: 16)),
@@ -307,7 +329,7 @@ class _DiaryCard extends StatelessWidget {
   }
 }
 
-enum _DiaryMenu { edit, delete }
+enum _DiaryMenu { share, edit, delete }
 
 /// 팝업 메뉴 아이템 타일 (아이콘+텍스트)
 class _MenuTile extends StatelessWidget {

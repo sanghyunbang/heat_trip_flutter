@@ -1,15 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:heat_trip_flutter/core/events/diary_events.dart';
+import 'package:heat_trip_flutter/core/mood/mood.dart';
 import 'package:heat_trip_flutter/features/journey/data/journey_repository_impl.dart';
 import '../../domain/models.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 
 class NewDiaryScreen extends StatefulWidget {
-  const NewDiaryScreen({super.key, this.scheduleId});
+  const NewDiaryScreen({
+    super.key,
+    this.scheduleId,
+    this.placeId,
+    this.placeName,
+    this.placeLocation,
+  });
 
   /// 스케줄 연동이면 값 존재, Diary 탭에서 진입 시 null
   final int? scheduleId;
+
+  /// 추천 장소 카드 "다녀왔어요"로 진입 시 자동 연결되는 장소. (F1-2 / Phase 2 UGC)
+  final int? placeId;
+  final String? placeName;
+  final String? placeLocation;
 
   @override
   State<NewDiaryScreen> createState() => _NewDiaryScreenState();
@@ -24,16 +37,23 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   DateTime _date = DateTime.now();
   final ImagePicker _picker = ImagePicker();
 
+  @override
+  void initState() {
+    super.initState();
+    // 추천 장소에서 진입했으면 장소/제목을 미리 채운다.
+    final place = widget.placeName?.trim();
+    if (place != null && place.isNotEmpty) {
+      _location.text = widget.placeLocation?.trim().isNotEmpty == true
+          ? widget.placeLocation!.trim()
+          : place;
+      _title.text = '$place에서';
+    }
+  }
+
   final List<File> _imageFiles = [];
 
-  final _moods = const [
-    ('😀', 'Happy'),
-    ('😊', 'Delighted'),
-    ('😌', 'Calm'),
-    ('😮', 'Amazed'),
-    ('😢', 'Sad'),
-    ('😡', 'Angry'),
-  ];
+  // 무드 SSOT(core/mood) 공유 — foryou_v2 무드 체크인과 동일 체계. (F0-2)
+  final _moods = Moods.all;
   int _moodIndex = 0;
 
   Future<void> _addPhotoFromDevice() async {
@@ -141,10 +161,11 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final moodLabel = _moods[_moodIndex].$2;
+    final moodLabel = _moods[_moodIndex].key; // 한글 SSOT 키 저장 (집계 정합)
 
     final entry = DiaryEntry(
       scheduleId: widget.scheduleId,
+      placeId: widget.placeId,
       authorInitials: 'ME',
       title: _title.text.trim(),
       date: _date,
@@ -168,6 +189,7 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
       return;
     }
 
+    notifyDiaryChanged(); // 구독 화면(피드/나) 자동 새로고침
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('저장 완료!')));
@@ -293,11 +315,11 @@ class _NewDiaryScreenState extends State<NewDiaryScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  _moods[i].$1,
+                                  _moods[i].emoji,
                                   style: const TextStyle(fontSize: 16),
                                 ),
                                 const SizedBox(width: 6),
-                                Text(_moods[i].$2),
+                                Text(_moods[i].key),
                               ],
                             ),
                             selected: _moodIndex == i,

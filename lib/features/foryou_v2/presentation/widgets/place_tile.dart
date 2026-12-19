@@ -9,7 +9,15 @@ import 'package:heat_trip_flutter/features/foryou_v2/domain/models.dart';
 class PlaceTile extends StatelessWidget {
   final Place place;
   final VoidCallback? onTap;
-  const PlaceTile({super.key, required this.place, this.onTap});
+
+  /// "다녀왔어요 → 기록하기" CTA. null이면 버튼 미표시. (F1-2)
+  final VoidCallback? onRecord;
+  const PlaceTile({
+    super.key,
+    required this.place,
+    this.onTap,
+    this.onRecord,
+  });
 
   static const _cardBorder = Color(0xFFCACAD3); // 리스트/그리드 톤 통일
   static const _muted = Color(0xFF555661); // 텍스트 짙은 회색
@@ -151,6 +159,16 @@ class PlaceTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (onRecord != null) ...[
+              const SizedBox(width: 2),
+              IconButton(
+                onPressed: onRecord,
+                icon: const Icon(Icons.edit_note),
+                color: const Color(0xFFFB6A3E),
+                tooltip: '다녀왔어요 → 기록',
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
           ],
         ),
       ),

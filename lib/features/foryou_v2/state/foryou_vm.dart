@@ -43,6 +43,13 @@ class ForYouVM extends ChangeNotifier {
     await startProcessing(minSpinMs: 1200);
   }
 
+  /// 결과/오류 상태에서 무드 체크인(수집) 단계로 되돌립니다.
+  void resetToCheckIn() {
+    phase = ForYouPhase.collecting;
+    error = null;
+    notifyListeners();
+  }
+
   Future<void> startProcessing({int minSpinMs = 800}) async {
     phase = ForYouPhase.processing;
     error = null;

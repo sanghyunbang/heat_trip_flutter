@@ -15,10 +15,12 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_naver_map/flutter_naver_map.dart';
 import 'package:provider/provider.dart';
 
 // go_router 설정
 import 'package:heat_trip_flutter/app/app_router.dart';
+import 'package:heat_trip_flutter/core/config/env.dart';
 // 기본 테마
 import 'package:heat_trip_flutter/core/theme/theme.dart';
 
@@ -39,6 +41,21 @@ Future<void> main() async {
     if (kDebugMode) {
       debugPrintStack(stackTrace: st);
     }
+  }
+
+  // 네이버 지도 SDK 초기화 (Client ID 없으면 스킵 → 감정지도 탭만 안내문 표시)
+  final naverClientId = Env.naverMapClientId;
+  if (naverClientId.isNotEmpty) {
+    try {
+      await FlutterNaverMap().init(
+        clientId: naverClientId,
+        onAuthFailed: (ex) => debugPrint('[NaverMap] auth failed: $ex'),
+      );
+    } catch (e) {
+      debugPrint('[NaverMap] init failed: $e');
+    }
+  } else {
+    debugPrint('[NaverMap] NAVER_MAP_CLIENT_ID 미설정 — 지도 비활성');
   }
 
   // Flutter 위젯 트리에서 발생한 모든 에러를 콘솔로
@@ -95,11 +112,8 @@ class HeatTrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // --dart-define=API_BASE_URL 값이 있으면 사용, 없으면 10.0.2.2(안드로이드 에뮬)의 8080
-    const baseUrl = String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: 'http://10.0.2.2:8080',
-    );
+    // 베이스 URL은 Env 단일 진입점 사용(운영/로컬 전환 일원화).
+    final baseUrl = Env.apiBase;
 
     return MultiProvider(
       providers: [

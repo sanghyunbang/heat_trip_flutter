@@ -1,6 +1,9 @@
 class DiaryEntry {
   final int? id;
   final int? scheduleId;
+
+  /// 추천 장소에서 기록 진입 시 연결되는 장소 id. (Phase 2 UGC 집계 기준)
+  final int? placeId;
   final String authorInitials;
   final String title;
   final DateTime date;
@@ -13,6 +16,7 @@ class DiaryEntry {
   const DiaryEntry({
     this.id,
     this.scheduleId,
+    this.placeId,
     required this.authorInitials,
     required this.title,
     required this.date,
@@ -49,6 +53,7 @@ class DiaryEntry {
     return DiaryEntry(
       id: journey['id'] ?? 0,
       scheduleId: journey['scheduleId'],
+      placeId: journey['placeId'],
       authorInitials: _initials(journey['userNickname'] ?? ''),
       title: journey['title'] ?? '',
       date: DateTime.tryParse(journey['date'] ?? '') ?? DateTime.now(),
@@ -71,6 +76,7 @@ class DiaryEntry {
   Map<String, dynamic> toJson({bool includeId = true}) {
     final map = <String, dynamic>{
       if (scheduleId != null) 'scheduleId': scheduleId,
+      if (placeId != null) 'placeId': placeId,
       'authorInitials': authorInitials,
       'title': title,
       'date': date.toIso8601String(),
@@ -91,6 +97,7 @@ class DiaryEntry {
   DiaryEntry copyWith({
     int? id,
     int? scheduleId,
+    int? placeId,
     String? authorInitials,
     String? title,
     DateTime? date,
@@ -103,6 +110,7 @@ class DiaryEntry {
     return DiaryEntry(
       id: id ?? this.id,
       scheduleId: scheduleId ?? this.scheduleId,
+      placeId: placeId ?? this.placeId,
       authorInitials: authorInitials ?? this.authorInitials,
       title: title ?? this.title,
       date: date ?? this.date,

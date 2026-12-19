@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:heat_trip_flutter/features/foryou_v2/presentation/screens/result_screen.dart';
 import '../../state/foryou_vm.dart';
 import '../../domain/models.dart';
@@ -43,7 +44,8 @@ class AnalysisScreen extends StatefulWidget {
 }
 
 class _AnalysisScreenState extends State<AnalysisScreen> {
-  String? expandedGroup;
+  int? _expandedGroupIndex; // 카테고리 그룹 단일 확장 (인덱스 키 → 그룹명 충돌 버그 방지)
+  bool _headerExpanded = false; // "분석 완료" 헤더 접기/펼치기 (기본 접힘)
 
   @override
   Widget build(BuildContext context) {
@@ -55,58 +57,75 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header: 분석 완료 + 감정 분석 결과
+            // Header: 분석 완료 (접기/펼치기 · 둥근 모서리 · 여백)
             Container(
+              margin: const EdgeInsets.fromLTRB(12, 10, 12, 2),
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
                   colors: [_brandRed, _brandOrange],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.auto_awesome, color: Colors.white, size: 18),
-                      SizedBox(width: 6),
-                      Text(
-                        '분석 완료',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                    ],
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: _brandOrange.withOpacity(0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
                   ),
-                  const SizedBox(height: 10),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(.10),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white24, width: 1),
-                    ),
-                    padding: const EdgeInsets.all(12),
+                ],
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () =>
+                      setState(() => _headerExpanded = !_headerExpanded),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          '감정 분석 결과',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.15,
-                          ),
+                        Row(
+                          children: [
+                            const Icon(Icons.auto_awesome,
+                                color: Colors.white, size: 18),
+                            const SizedBox(width: 6),
+                            const Text(
+                              '분석 완료',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              _headerExpanded ? '접기' : '펼쳐보기',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Icon(
+                              _headerExpanded
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 10),
                         Text(
                           llm?.emotionDiagnosis ?? '감정 분석 요약이 없습니다.',
+                          maxLines: _headerExpanded ? null : 2,
+                          overflow: _headerExpanded
+                              ? TextOverflow.visible
+                              : TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
                             height: 1.45,
@@ -114,44 +133,40 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: (llm?.keywords ?? const []).map((k) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(.16), // 더 차분
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: Colors.white24),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    blurRadius: 8, // ↓
-                                    offset: Offset(0, 3),
-                                    color: _glowPink,
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                k,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.2,
+                        if (_headerExpanded &&
+                            (llm?.keywords ?? const []).isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: (llm?.keywords ?? const []).map((k) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
                                 ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(.18),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(color: Colors.white30),
+                                ),
+                                child: Text(
+                                  k,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
 
@@ -247,8 +262,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    ...llm!.categoryGroups.map((g) {
-                      final isExpanded = expandedGroup == g.groupName;
+                    ...llm!.categoryGroups.asMap().entries.map((entry) {
+                      final i = entry.key;
+                      final g = entry.value;
+                      final isExpanded = _expandedGroupIndex == i;
                       return Card(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -262,9 +279,7 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                               borderRadius: BorderRadius.circular(12),
                               onTap: () {
                                 setState(() {
-                                  expandedGroup = isExpanded
-                                      ? null
-                                      : g.groupName;
+                                  _expandedGroupIndex = isExpanded ? null : i;
                                 });
                               },
                               child: Padding(
@@ -507,6 +522,10 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
                         ),
                       ),
                     ),
+                  const SizedBox(height: 6),
+                  // 지금 갈 만한 곳 (위치 기준) — 스크롤 안으로 (F1-1)
+                  _NearbyStrip(vm: widget.vm),
+                  const SizedBox(height: 4),
                 ],
               ),
             ),
@@ -604,6 +623,117 @@ class _AnalysisScreenState extends State<AnalysisScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "지금 갈 만한 곳 3곳" — 위치(거리)순 상위 3개 미리보기 + 기록 CTA. (F1-1/F1-2)
+class _NearbyStrip extends StatelessWidget {
+  final ForYouVM vm;
+  const _NearbyStrip({required this.vm});
+
+  @override
+  Widget build(BuildContext context) {
+    final places = [...vm.places]
+      ..sort(
+        (a, b) => (a.distanceKm ?? 1e9).compareTo(b.distanceKm ?? 1e9),
+      );
+    final top3 = places.take(3).toList();
+    if (top3.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 6, 0, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Icon(Icons.near_me, size: 16, color: _calmPeach),
+              SizedBox(width: 6),
+              Text(
+                '지금 갈 만한 곳',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13.5,
+                  color: _ink,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 96,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: top3.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (_, i) => _NearbyCard(place: top3[i]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NearbyCard extends StatelessWidget {
+  final Place place;
+  const _NearbyCard({required this.place});
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = place.cat3Name ?? place.cat3Code;
+    final dist = place.distanceKm != null
+        ? '${place.distanceKm!.toStringAsFixed(1)}km'
+        : null;
+    return Container(
+      width: 168,
+      padding: const EdgeInsets.fromLTRB(12, 10, 8, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFEAD7CE)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            place.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            dist != null ? '$cat · $dist' : cat,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF7B6E67)),
+          ),
+          const Spacer(),
+          GestureDetector(
+            onTap: () => context.pushNamed(
+              'newDiary',
+              extra: {'placeId': place.placeId, 'placeName': place.name},
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: const [
+                Icon(Icons.edit_note, size: 15, color: Color(0xFFFB6A3E)),
+                SizedBox(width: 3),
+                Text(
+                  '다녀왔어요 · 기록',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFFB6A3E),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

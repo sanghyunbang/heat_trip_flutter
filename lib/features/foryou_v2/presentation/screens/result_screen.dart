@@ -70,8 +70,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
       body: places.isEmpty
           ? const Center(child: Text('추천 장소가 없습니다.'))
           : (viewMode == 'grid'
-                ? _Grid(places: places, onTapPlace: _goDetail)
-                : _List(places: places, onTapPlace: _goDetail)),
+                ? _Grid(
+                    places: places,
+                    onTapPlace: _goDetail,
+                    onRecordPlace: _goRecord,
+                  )
+                : _List(
+                    places: places,
+                    onTapPlace: _goDetail,
+                    onRecordPlace: _goRecord,
+                  )),
     );
   }
 
@@ -86,6 +94,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
       extra: p.firstImageUrl, // 상세 갤러리 fallback
     );
   }
+
+  /// "다녀왔어요 → 기록하기" — 장소를 새 다이어리에 자동 연결. (F1-2)
+  void _goRecord(BuildContext context, Place p) {
+    context.pushNamed(
+      'newDiary',
+      extra: {'placeId': p.placeId, 'placeName': p.name},
+    );
+  }
 }
 
 /// ─────────────────────────────────────────────────────────────
@@ -93,7 +109,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
 class _Grid extends StatelessWidget {
   final List<Place> places;
   final void Function(BuildContext, Place) onTapPlace;
-  const _Grid({required this.places, required this.onTapPlace});
+  final void Function(BuildContext, Place) onRecordPlace;
+  const _Grid({
+    required this.places,
+    required this.onTapPlace,
+    required this.onRecordPlace,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -102,13 +123,14 @@ class _Grid extends StatelessWidget {
       itemCount: places.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisExtent: 258,
+        mainAxisExtent: 300,
         crossAxisSpacing: 6,
         mainAxisSpacing: 6,
       ),
       itemBuilder: (_, i) => _GridCard(
         place: places[i],
         onTap: () => onTapPlace(context, places[i]),
+        onRecord: () => onRecordPlace(context, places[i]),
       ),
     );
   }
@@ -118,7 +140,12 @@ class _Grid extends StatelessWidget {
 class _List extends StatelessWidget {
   final List<Place> places;
   final void Function(BuildContext, Place) onTapPlace;
-  const _List({required this.places, required this.onTapPlace});
+  final void Function(BuildContext, Place) onRecordPlace;
+  const _List({
+    required this.places,
+    required this.onTapPlace,
+    required this.onRecordPlace,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -129,6 +156,7 @@ class _List extends StatelessWidget {
       itemBuilder: (_, i) => PlaceTile(
         place: places[i],
         onTap: () => onTapPlace(context, places[i]),
+        onRecord: () => onRecordPlace(context, places[i]),
       ),
     );
   }
@@ -143,7 +171,8 @@ class _List extends StatelessWidget {
 class _GridCard extends StatelessWidget {
   final Place place;
   final VoidCallback onTap;
-  const _GridCard({required this.place, required this.onTap});
+  final VoidCallback? onRecord;
+  const _GridCard({required this.place, required this.onTap, this.onRecord});
 
   static const _radius = 14.0;
   static const _cardBorder = Color(0xFFCACAD3); // 카드 외곽
@@ -267,6 +296,32 @@ class _GridCard extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ],
+                  if (onRecord != null) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 32,
+                      child: OutlinedButton.icon(
+                        onPressed: onRecord,
+                        icon: const Icon(Icons.edit_note, size: 16),
+                        label: const Text(
+                          '다녀왔어요 · 기록',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFFB6A3E),
+                          side: const BorderSide(color: Color(0xFFFB6A3E)),
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ],
