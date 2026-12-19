@@ -118,7 +118,7 @@ assets/
 flutter doctor
 ```
 
-이 프로젝트는 Dart SDK `^3.8.1` 환경을 기준으로 합니다.
+이 프로젝트는 Flutter 3.44.4 / Dart 3.12.2에서 빌드를 확인했습니다.
 
 ### 2. 의존성 설치
 
@@ -128,13 +128,10 @@ flutter pub get
 
 ### 3. 환경 변수 파일 생성
 
-루트에 `.env` 파일을 만들고 필요한 값을 채웁니다. `.env`는 Git에 커밋하지 않습니다.
+`.env.example`을 복사해 루트에 `.env`를 만들고 값을 채웁니다. `.env`는 Git에 커밋하지 않습니다. 파일이 없으면 빌드가 실패합니다.
 
-```env
-API_BASE_URL=https://your-backend.example.com
-YOUR_DECODING_SERVICE_KEY=your-public-data-service-key
-MOBILE_OS=ETC
-MOBILE_APP=HeatTrip
+```bash
+cp .env.example .env
 ```
 
 `YOUR_DECODING_SERVICE_KEY`는 공공데이터포털 서비스 키입니다. 인코딩된 키와 디코딩된 키를 모두 처리할 수 있도록 앱에서 정규화합니다.
@@ -144,16 +141,16 @@ MOBILE_APP=HeatTrip
 Android 에뮬레이터에서 로컬 백엔드를 사용할 때:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
+flutter run --dart-define=API_BASE=http://10.0.2.2:8080
 ```
 
 배포 서버를 사용할 때:
 
 ```bash
-flutter run --dart-define=API_BASE_URL=https://your-backend.example.com
+flutter run --dart-define=API_BASE=https://your-backend.example.com
 ```
 
-`.env`의 `API_BASE_URL`을 사용할 수도 있지만, 빌드 환경별로 명확히 분리하려면 `--dart-define` 사용을 권장합니다.
+iOS 시뮬레이터에서는 `API_BASE=http://localhost:8080`을 씁니다. `--dart-define=API_BASE`가 없으면 `.env`의 `API_BASE_URL`을 사용합니다.
 
 ## 개발 명령
 
@@ -177,6 +174,7 @@ dart run flutter_launcher_icons
 | `YOUR_DECODING_SERVICE_KEY` | 공공데이터포털 Tour API 서비스 키 | 커밋 금지 |
 | `MOBILE_OS` | Tour API 요청용 OS 값 | `ETC` |
 | `MOBILE_APP` | Tour API 요청용 앱 이름 | `HeatTrip` |
+| `NAVER_MAP_CLIENT_ID` | 감정 지도용 네이버 지도 Client ID. 없으면 지도만 안 나옴 | 커밋 금지 |
 
 ## 보안 메모
 

@@ -51,6 +51,7 @@ app.*.map.json
 .env
 .env.*
 *.env
+!.env.example
 
 # Secrets and local credentials
 local.properties
